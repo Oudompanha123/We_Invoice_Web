@@ -31,7 +31,8 @@ http.interceptors.response.use(
         if(!response){
             return Promise.reject(error);
         }else if (!response.ok) {
-            const error = (data && data?.message) || response.statusText || data?.status?.message;
+            // The API's own message first ("Too many failed sign-in attempts...", "Invalid user ID or password")
+            const error = (data && data?.message) || data?.status?.message || response.statusText;
 
             if([401].includes(response.status)){
                 signOut()

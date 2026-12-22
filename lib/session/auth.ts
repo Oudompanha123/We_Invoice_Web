@@ -87,6 +87,19 @@ export const session = async ({ session, token }: { session: Session; token: JWT
     return session;
 };
 
+/**
+ * The browser's address as this server received it: the last X-Forwarded-For entry
+ * (added by Next.js or the reverse proxy in front of it), else X-Real-IP.
+ */
+const clientIp = (headers?: Record<string, any>): string | undefined => {
+    const header = (name: string): string | undefined => {
+        const value = headers?.[name];
+        return Array.isArray(value) ? value[value.length - 1] : value;
+    };
+    const forwarded = header("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean);
+    return forwarded?.[forwarded.length - 1] || header("x-real-ip") || undefined;
+};
+
 export const authOption: NextAuthOptions = ({
     secret: process.env.NEXTAUTH_SECRET,
     providers: [
@@ -96,7 +109,7 @@ export const authOption: NextAuthOptions = ({
                 user_id: {},
                 password: {},
             },
-            async authorize(credentials) {
+            async authorize(credentials, req) {
                 if (!credentials || !credentials.user_id || !credentials.password) {
                     throw new Error("User ID and Password are required.");
                 }
@@ -106,7 +119,7 @@ export const authOption: NextAuthOptions = ({
                     password: credentials?.password
                 }
 
-                const response = await authService.login(authRequest).catch((err) => err);
+                const response = await authService.login(authRequest, clientIp(req?.headers)).catch((err) => err);
 
                 if (response?.status === 200) {
                     return response.data;  // Return the user data if login is successful
