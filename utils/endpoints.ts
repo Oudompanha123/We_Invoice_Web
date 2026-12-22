@@ -3,6 +3,10 @@ export const API_ENDPOINTS = {
         LOGIN: {
             url: '/api/bo/v1/auth/login',
             id: 'AUTH-0100'
+        },
+        REFRESH: {
+            url: '/api/bo/v1/auth/refresh',
+            id: 'AUTH-0200'
         }
     },
 

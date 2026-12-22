@@ -6,8 +6,15 @@ export const http = axios.create({
 });
 
 http.interceptors.request.use(async (request) => {
+    // getSession() also refreshes the access token when it is about to expire (lib/session/auth.ts)
     const userSession = await getSession();
     if(!userSession) return request;
+
+    // The refresh token is no longer valid: the user has to sign in again
+    if (userSession.error === "RefreshTokenError") {
+        await signOut();
+        return Promise.reject({message: "Session expired. Please sign in again.", status: 401});
+    }
 
     // @ts-ignore
     request.headers.Authorization = `Bearer ${userSession?.token}`;
