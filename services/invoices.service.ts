@@ -14,8 +14,21 @@ const getInvoices = async (params: InvoiceParams): Promise<InvoiceResponses> => 
     return data.data;
 };
 
+/** The invoice rendered as a TAX INVOICE PDF; undefined when the session ended (the 401 handler signs out). */
+const getInvoicePdf = async (id: number | string): Promise<Blob | undefined> => {
+    const res = await http.get(API_ENDPOINTS.INVOICE.PDF.url.replace('{0}', encodeURIComponent(String(id))), {
+        responseType: 'blob',
+        headers: {
+            'X-Api-Id': API_ENDPOINTS.INVOICE.PDF.id,
+            'X-Request-Id': generateRequestId(API_ENDPOINTS.INVOICE.PDF.id),
+        }
+    });
+    return res?.data;
+};
+
 export const invoicesService = {
     getInvoices,
+    getInvoicePdf,
 }
 
 export default invoicesService;

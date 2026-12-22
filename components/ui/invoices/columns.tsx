@@ -4,6 +4,7 @@ import React from "react";
 import toast from "react-hot-toast";
 import dayjs from "dayjs";
 import {DateFormatEnum} from "@/utils/enum";
+import InvoiceNumberLink from "@/components/ui/invoices/InvoiceNumberLink";
 
 export const defaultSettings = {
     columnVisibility: {
@@ -93,6 +94,7 @@ export const columns = (t:any): ColumnDef<Invoices>[]=> [
         id: 'documentNumber',
         accessorKey: 'invoice_no',
         header: t("invoice_no"),
+        cell: ({ row }) => <InvoiceNumberLink id={row.original.id} invoiceNo={row.original.invoice_no} />,
     },
     {
         meta: {

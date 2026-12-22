@@ -14,6 +14,10 @@ export const API_ENDPOINTS = {
         GET_ALL: {
             url: '/api/bo/v1/invoices',
             id: 'WINV-0100'
+        },
+        PDF: {
+            url: '/api/bo/v1/invoices/{0}/pdf',
+            id: 'WINV-0200'
         }
     },
 

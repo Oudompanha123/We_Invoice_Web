@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Spinner } from "react-bootstrap"
-import PDFPreviewPopup from "./PDFPreviewPopup";
+import PDFPreviewPopup from "@/components/shared/PDFPreviewPopup";
 import { clientFetch } from "./clientApi";
 
 const InvoiceItem = ({ invoice }: any) => {
