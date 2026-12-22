@@ -2,23 +2,23 @@
 
 import { useEffect, useState } from "react"
 import InvoiceItem from "./InvoiceItem"
+import { clientFetch } from "./clientApi"
 
 const InvoiceList = () => {
 
     const [invoiceList, setInvoiceList] = useState<any[]>([])
 
     useEffect(() => {
-        fetch(`${process.env.NEXT_PUBLIC_WE_INVOICE_API_URL}/openapi/api/client/v1/documents`,{
+        clientFetch('/documents', {
             headers: {
-                "Authorization": `Bearer ${sessionStorage.getItem("token")}`,
                 "x-member-id": sessionStorage.getItem("memberId") || ""
-            }   
+            }
         })
             .then(res => res.json())
-            .then(data => { 
-                console.log(data, "DD")
+            .then(data => {
                 setInvoiceList(data?.data?.content || [])
             })
+            .catch((err) => console.error(err))
     }, [])
 
     return (

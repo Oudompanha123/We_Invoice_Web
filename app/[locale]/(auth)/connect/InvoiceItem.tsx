@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Spinner } from "react-bootstrap"
 import PDFPreviewPopup from "./PDFPreviewPopup";
+import { clientFetch } from "./clientApi";
 
 const InvoiceItem = ({ invoice }: any) => {
     const [loading, setLoading] = useState<boolean>(false);
@@ -10,11 +11,10 @@ const InvoiceItem = ({ invoice }: any) => {
     const handleViewInvoice = (invoiceId: string) => {
         try {
             setLoading(true);
-            fetch(`${process.env.NEXT_PUBLIC_WE_INVOICE_API_URL}/openapi/api/client/v1/documents/download/${invoiceId}`, {
+            clientFetch(`/documents/download/${encodeURIComponent(invoiceId)}`, {
                 method: 'GET',
                 headers: {
-                    'X-Member-Id': sessionStorage.getItem("memberId") || "",
-                    'Authorization': `Bearer ${sessionStorage.getItem("token")}`
+                    'X-Member-Id': sessionStorage.getItem("memberId") || ""
                 }
             })
             .then(response => {

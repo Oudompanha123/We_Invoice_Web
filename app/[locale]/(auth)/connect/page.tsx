@@ -2,6 +2,7 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import React, {useEffect, useState} from 'react';
 import InvoiceList from './InvoiceList';
+import {AUTHORIZE_URL, clientFetch, clientToken} from './clientApi';
 
 const Page = () => {
     const [data, setData] = useState<any>()
@@ -10,27 +11,7 @@ const Page = () => {
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        if(window != undefined) {
-            if (sessionStorage.getItem("token")) {
-                return
-            }
-        }
-
-        const req = {
-            client_id : "testclient",
-            client_secret : "testsecret"
-        }
-
-        fetch(`${process.env.NEXT_PUBLIC_WE_INVOICE_API_URL}/openapi/api/client/v1/auth/token`, {
-            method: "POST",
-            body: JSON.stringify(req),
-            headers: {
-                "Content-Type": "application/json"
-            }
-        }).then(res => res.json())
-            .then(data => {
-                sessionStorage.setItem("token", data.data.access_token)
-            })
+        clientToken().catch((err) => console.error(err))
     }, []);
 
     useEffect(() => {
@@ -48,7 +29,7 @@ const Page = () => {
         setStatus('connecting')
 
         const popup = window.open(
-            `${process.env.NEXT_PUBLIC_WE_INVOICE_API_URL}/openapi/api/client/v1/auth/authorize?clientId=testclient&redirectUrl=${encodeURIComponent(window.location.origin + "/callback")}`,
+            AUTHORIZE_URL(window.location.origin + "/callback"),
             'E-Invoice Connect',
             'width=600,height=600'
         )
@@ -68,27 +49,32 @@ const Page = () => {
 
     const handleAuthMessage = async (event: any) => {
 
-        // if (event.origin !== 'https://we-invoice.com') return
+        // The code comes from our own /callback page, opened by the popup
+        if (event.origin !== window.location.origin) return
 
         if (event.data.type === 'AUTH_SUCCESS' && event.data.code) {
             // Store token
-            fetch(`${process.env.NEXT_PUBLIC_WE_INVOICE_API_URL}/openapi/api/client/v1/auth/connect`, {
+            clientFetch('/auth/connect', {
                 method: 'POST',
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${sessionStorage.getItem("token")}`
-                },
+                headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({
                     code: event.data.code
                 })
-            }).then(res => res.json())
+            }).then(async res => {
+                    const json = await res.json()
+                    if (!res.ok) throw new Error(json?.status?.message || 'Connect failed')
+                    return json
+                })
                 .then(json => {
                     sessionStorage.setItem('weInvoiceData', JSON.stringify(json.data))  
                     sessionStorage.setItem('memberId', json.data?.business_info?.member_id)
                     setData(json.data)
                     setStatus('connected')
                 })
-                .catch((err) => err)
+                .catch((err) => {
+                    console.error(err)
+                    setStatus('error')
+                })
 
             window.removeEventListener('message', handleAuthMessage)
         }
@@ -97,16 +83,14 @@ const Page = () => {
 
     const handleDisconnect = () => {
 
-        fetch(`${process.env.NEXT_PUBLIC_WE_INVOICE_API_URL}/openapi/api/client/v1/auth/revoke`, {
+        clientFetch('/auth/revoke', {
             method: 'POST',
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${sessionStorage.getItem("token")}`
-            },
+            headers: {"Content-Type": "application/json"},
             body: JSON.stringify({"member_id": data?.business_info?.member_id})
         }).then(res => res.json())
         .then(json => {
             sessionStorage.removeItem("weInvoiceData")
+            sessionStorage.removeItem("memberId")
             setData(null)
             setStatus('idle')
         })
