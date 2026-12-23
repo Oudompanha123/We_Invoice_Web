@@ -2,6 +2,7 @@ import {ColumnDef, VisibilityState} from "@tanstack/react-table";
 import {ERPSystems} from "@/types/erp-system";
 import {DateFormatEnum} from "@/utils/enum";
 import dayjs from "dayjs";
+import ApiKeyCell from "@/components/ui/settings/erp-integration/ApiKeyCell";
 
 export const defaultSettings = {
     columnVisibility: {
@@ -9,8 +10,8 @@ export const defaultSettings = {
         systemName: true,
         companyName: true,
         vatin: true,
-        regDtm: true,
-        signingSecret: false,
+        apiKey: true,
+        regDtm: false,
         callbackUrl: false,
         clientId: false,
         maskedCliSecret: false,
@@ -20,7 +21,7 @@ export const defaultSettings = {
         pageIndex: 0,
         pageSize: 10,
     },
-    columnOrder: [ 'systemName', 'companyName', 'vatin', 'regDtm', 'callbackUrl', 'clientId', 'maskedCliSecret', 'signingSecret' ]
+    columnOrder: [ 'systemName', 'companyName', 'vatin', 'apiKey', 'regDtm', 'callbackUrl', 'clientId', 'maskedCliSecret' ]
 }
 
 export const columns = (t:any): ColumnDef<ERPSystems>[]=>[
@@ -50,6 +51,16 @@ export const columns = (t:any): ColumnDef<ERPSystems>[]=>[
     },
     {
         meta: {
+            headerClass: "wl-width-170",
+        },
+        id: 'apiKey',
+        accessorKey: 'api_key',
+        header: t("api_key"),
+        enableSorting: false,
+        cell: ({ row }) => <ApiKeyCell value={row.original.api_key} />,
+    },
+    {
+        meta: {
             headerClass: "wl-width-230",
         },
         id: 'regDtm',
@@ -59,14 +70,6 @@ export const columns = (t:any): ColumnDef<ERPSystems>[]=>[
             const date = row.original.register_date;
             return date ? dayjs(date).format(DateFormatEnum.DISPLAY_DATE) : '';
         },
-    },
-    {
-        meta: {
-            headerClass: "wl-width-170",
-        },
-        id: 'signingSecret',
-        accessorKey: 'api_key',
-        header: t("signing_secret"),
     },
     {
         meta: {

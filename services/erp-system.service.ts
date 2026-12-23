@@ -4,7 +4,10 @@ import {
     ERPSystemParams,
     ERPSystemRequest,
     ERPSystemResponses,
-    SystemNameRes
+    ERPSystems,
+    SystemNameRes,
+    WebhookDelivery,
+    WebhookTestResult
 } from "@/types/erp-system";
 import {API_ENDPOINTS} from "@/utils/endpoints";
 import {MessageFormatter} from "@internationalized/message";
@@ -76,6 +79,36 @@ const getErpSystemName = async () : Promise<SystemNameRes[]> => {
     return data?.data;
 }
 
+const headersFor = (id: string) => ({
+    'X-Api-Id': id,
+    'X-Request-Id': generateRequestId(id),
+});
+
+/** New API key, which also signs the webhooks: the ERP has to be given the new key */
+const regenerateApiKey = async (id: number): Promise<ERPSystems> => {
+    const e = API_ENDPOINTS.ERP_INTEGRATION.REGENERATE_API_KEY;
+    const {data} = await http.post(formatString(e.url, id), null, {headers: headersFor(e.id)});
+    return data?.data;
+};
+
+const sendWebhookTest = async (id: number): Promise<WebhookTestResult> => {
+    const e = API_ENDPOINTS.ERP_INTEGRATION.WEBHOOK_TEST;
+    const {data} = await http.post(formatString(e.url, id), null, {headers: headersFor(e.id)});
+    return data?.data;
+};
+
+const getWebhookDeliveries = async (id: number): Promise<WebhookDelivery[]> => {
+    const e = API_ENDPOINTS.ERP_INTEGRATION.WEBHOOK_DELIVERIES;
+    const {data} = await http.get(formatString(e.url, id), {headers: headersFor(e.id)});
+    return data?.data ?? [];
+};
+
+const retryWebhookDelivery = async (id: number, deliveryId: number): Promise<WebhookDelivery> => {
+    const e = API_ENDPOINTS.ERP_INTEGRATION.WEBHOOK_RETRY;
+    const {data} = await http.post(formatString(e.url, id, deliveryId), null, {headers: headersFor(e.id)});
+    return data?.data;
+};
+
 export const erpSystemService = {
     getERPSystem,
     createErpSystem,
@@ -83,6 +116,10 @@ export const erpSystemService = {
     deleteErpSystem,
     generateApiKey,
     getErpSystemName,
+    regenerateApiKey,
+    sendWebhookTest,
+    getWebhookDeliveries,
+    retryWebhookDelivery,
 }
 
 export default erpSystemService;

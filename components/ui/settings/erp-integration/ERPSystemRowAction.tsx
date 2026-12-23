@@ -21,7 +21,7 @@ export default function ERPSystemRowAction<TData>({ row }: DataTableRowActionsPr
     const [showDeleteDialog, setShowDeleteDialog] = React.useState(false);
     const t = useTranslations("Settings");
 
-    const { mutate: deleteErpSystem } = useMutation({
+    const { mutate: deleteErpSystem, isPending: isDeleting } = useMutation({
         mutationFn: async (id: number | string) => {
             return await erpSystemService.deleteErpSystem(id);
         },
@@ -80,6 +80,7 @@ export default function ERPSystemRowAction<TData>({ row }: DataTableRowActionsPr
                     isOpen={showDeleteDialog}
                     setIsOpen={setShowDeleteDialog}
                     handleClickDelete={() => handleDelete(data?.id!)}
+                    isDeleting={isDeleting}
                 />
             </Permission>
         </>

@@ -6,7 +6,8 @@ import {ViewSettings} from "@/components/shared/ViewSettings";
 import SearchValue from "@/components/shared/SearchValue";
 import {useTableSettings} from "@/hooks/use-table-settings";
 import {columns, defaultSettings} from "@/components/ui/invoices/columns";
-import {Invoices} from "@/types/invoices";
+import {InvoiceCounts, Invoices} from "@/types/invoices";
+import InvoiceTabs from "@/components/ui/invoices/InvoiceTabs";
 import CustomPagination from "@/components/shared/Pagination";
 import {Pagination} from "@/types/api";
 import {useRouter, useSearchParams} from "next/navigation";
@@ -22,7 +23,7 @@ import dayjs from "dayjs";
 
 const emptyArray: never[] = [];
 
-const InvoiceDataList = ({data, pagination}: {data: Invoices[] | undefined, pagination: Pagination | undefined}) => {
+const InvoiceDataList = ({data, pagination, counts, isUpdating}: {data: Invoices[] | undefined, pagination: Pagination | undefined, counts?: InvoiceCounts, isUpdating?: boolean}) => {
     const t = useTranslations("Invoice");
     const tTable = useTranslations("Table.invoice");
     const router = useRouter();
@@ -68,7 +69,7 @@ const InvoiceDataList = ({data, pagination}: {data: Invoices[] | undefined, pagi
         updateSettings,
         resetSettings
     } = useTableSettings({
-        tableId: 'e-invoice-table',
+        tableId: 'e-invoice-table-v2', // v2: Customer / Tax ID columns as in the design
         defaults: defaultSettings
     })
 
@@ -117,7 +118,7 @@ const InvoiceDataList = ({data, pagination}: {data: Invoices[] | undefined, pagi
                     <div className="wl-header-title-container"></div>
                     <nav aria-label="breadcrumb" className="wl-breadcrumb">
                         <ol className="breadcrumb mb-0">
-                            <li className="breadcrumb-item active">{t("date")}</li>
+                            <li className="breadcrumb-item active">{t("invoices")}</li>
                         </ol>
                     </nav>
                 </div>
@@ -150,11 +151,13 @@ const InvoiceDataList = ({data, pagination}: {data: Invoices[] | undefined, pagi
                     </div>
                 </div>
                 <div className="w-100 h-100 d-flex flex-column gap-4 overflow-hidden">
-                    <div className="h-100 d-flex flex-column gap-4 overflow-hidden">
+                    <div className="h-100 d-flex flex-column gap-3 overflow-hidden">
+                        <InvoiceTabs counts={counts}/>
                         <div className="wl-table-container">
                             <div
-                                style={{height: '715px'}}
+                                style={{height: '715px', opacity: isUpdating ? 0.5 : 1, transition: 'opacity .15s'}}
                                 className="table-wrapper"
+                                aria-busy={isUpdating}
                             >
                                 {
                                     data?.length == 0 ? (
@@ -167,9 +170,13 @@ const InvoiceDataList = ({data, pagination}: {data: Invoices[] | undefined, pagi
                                                     alt=""
                                                 />
                                                 <div className="d-flex flex-column wl-gap-2">
-                                                    <span className="wl-title-md text-center">No invoices to show</span>
+                                                    <span className="wl-title-md text-center">
+                                                        {searchParams.get("search_value") ? "No invoices match your search" : "No invoices to show"}
+                                                    </span>
                                                     <label className="wl-body-sm opacity-50 text-center">
-                                                        Register an ERP system or products to start syncing your invoices.
+                                                        {searchParams.get("search_value")
+                                                            ? `Nothing found for "${searchParams.get("search_value")}" in the selected dates. Try another word or a wider date range.`
+                                                            : "Register an ERP system or products to start syncing your invoices."}
                                                     </label>
                                                 </div>
                                             </div>

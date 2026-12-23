@@ -60,6 +60,22 @@ export const API_ENDPOINTS = {
         GET_ERP_SYSTEM_NAME: {
             url: '/api/bo/v1/erp-system/erp-system-names',
             id: 'ERPS-0600'
+        },
+        REGENERATE_API_KEY: {
+            url: '/api/bo/v1/erp-system/{0}/api-key/regenerate',
+            id: 'ERPS-0700'
+        },
+        WEBHOOK_TEST: {
+            url: '/api/bo/v1/erp-system/{0}/webhook/test',
+            id: 'ERPS-0800'
+        },
+        WEBHOOK_DELIVERIES: {
+            url: '/api/bo/v1/erp-system/{0}/webhook/deliveries',
+            id: 'ERPS-0900'
+        },
+        WEBHOOK_RETRY: {
+            url: '/api/bo/v1/erp-system/{0}/webhook/deliveries/{1}/retry',
+            id: 'ERPS-1000'
         }
     }
 

@@ -12,11 +12,11 @@
     "description_to_introduce": "Description to introduce the product either in a single or multiple lines."
   },
   "Table": {
-    "invoice" : {
+    "invoice": {
       "date": "Date",
       "product_id": "Product ID",
-      "customer_name": "Buyer Name",
-      "customer_tax_id": "Buyer Tax ID",
+      "customer_name": "Customer",
+      "customer_tax_id": "Tax ID",
       "seller_name": "Seller Name",
       "seller_tax_id": "Seller Tax ID",
       "invoice_no": "Invoice No.",
@@ -27,13 +27,20 @@
       "status": "Status",
       "issue_date_time": "Issue Date",
       "due_date_time": "Due Date",
-      "note": "Payment terms"
+      "note": "Payment terms",
+      "status_in_process": "In Progress",
+      "status_in_process_desc": "The invoice is currently being processed.",
+      "status_valid": "Valid",
+      "status_valid_desc": "The invoice has been validated by CamInvoice.",
+      "status_paid": "Paid",
+      "status_paid_desc": "The invoice has been completely paid."
     },
     "erp": {
       "system_name": "Erp System",
       "company_name": "Company Name",
       "vat_tin": "Tax Id",
       "signing_secret": "Signing Secret",
+      "api_key": "API Key",
       "register_date": "Registration Date",
       "client_id": "Client Id",
       "client_secret": "Client Secret",
@@ -195,7 +202,10 @@
     "status": "Status",
     "issue_date_time": "Issue Date",
     "due_date_time": "Due Date",
-    "note": "Payment terms"
+    "note": "Payment terms",
+    "all": "All",
+    "inbox": "Inbox",
+    "sent": "Sent"
   },
   "Validation": {
     "full_name_min": "Full Name must be at least 2 characters",

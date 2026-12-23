@@ -54,7 +54,7 @@ const ERPIntegrationList = ({ data, pagination, dispatch, params }: ERPIntegrati
         updateSettings,
         resetSettings
     } = useTableSettings({
-        tableId: 'erp-system-table',
+        tableId: 'erp-system-table-v2', // v2: API Key column replaces Registration Date by default
         defaults: defaultSettings
     })
 
@@ -109,7 +109,7 @@ const ERPIntegrationList = ({ data, pagination, dispatch, params }: ERPIntegrati
 
     return (
         <>
-            <div className="wl-modal-setting-info-wrapper gap-3">
+            <div className={`wl-modal-setting-info-wrapper gap-3${erpDetailsStore.open ? " wl-erp-details-scroll" : ""}`}>
                 {erpDetailsStore.open ? <ErpDetails /> :
                     <>
                         <div className="wl-page-header">

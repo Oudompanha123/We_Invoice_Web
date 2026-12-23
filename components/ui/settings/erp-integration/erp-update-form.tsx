@@ -39,12 +39,19 @@ const ErpUpdateForm = () => {
             vat_tin: data?.vatTin!,
             system_name: data?.systemName!,
             api_endpoint: data?.apiEndpoint!,
+            // "" clears the value
+            bakong_account_id: data?.bakongAccountId?.trim() ?? "",
+            khqr_merchant_id: data?.khqrMerchantId?.trim() ?? "",
+            khqr_acquiring_bank: data?.khqrAcquiringBank?.trim() ?? "",
+            khqr_city: data?.khqrCity?.trim() ?? "",
         };
 
         mutation.mutate(reqBody, {
-            onSuccess: () => {
+            onSuccess: (res: any) => {
                 toast.dismiss();
                 toast.success( "ERP System Updated!");
+                // The details (e.g. the Webhook section) show the saved values, such as the normalised URL
+                if (res?.data?.data) erpDetailsStore.setData(res.data.data);
                 queryClient.invalidateQueries({queryKey: ["erp-system"]}).then(r => r);
                 setIsEditing(false); // Disable editing after success
             },
@@ -66,6 +73,10 @@ const ErpUpdateForm = () => {
             vatTin: erpData?.vat_tin!,
             systemName: erpData?.system_name!,
             apiEndpoint: erpData?.api_endpoint,
+            bakongAccountId: erpData?.bakong_account_id ?? "",
+            khqrMerchantId: erpData?.khqr_merchant_id ?? "",
+            khqrAcquiringBank: erpData?.khqr_acquiring_bank ?? "",
+            khqrCity: erpData?.khqr_city ?? "",
         }
     });
 
@@ -181,6 +192,39 @@ const ErpUpdateForm = () => {
                                     disabled={!isEditing}
                                 />
                                 {errors.apiEndpoint && <span style={{color: 'red'}}>{errors.apiEndpoint.message}</span>}
+                            </div>
+                        </div>
+
+                        {/* KHQR: generated on the tax invoice when the ERP sends no KHQR code */}
+                        <div className="d-flex flex-column gap-3">
+                            <span className="wl-title-sm wl-text-primary">KHQR payment</span>
+                            <span className="wl-body-sm text-muted">
+                                With a Bakong account, invoices without a KHQR code from the ERP get one generated
+                                for their grand total (USD or KHR).
+                            </span>
+                            <div className="wl-input-container">
+                                <span className="wl-input-title wl-text-primary">Bakong account ID</span>
+                                <input {...register("bakongAccountId")} placeholder="yourname@ppcb" type="text"
+                                       disabled={!isEditing}/>
+                                {errors.bakongAccountId && <span style={{color: 'red'}}>{errors.bakongAccountId.message}</span>}
+                            </div>
+                            <div className="wl-input-container">
+                                <span className="wl-input-title wl-text-primary">Merchant ID (merchant accounts only)</span>
+                                <input {...register("khqrMerchantId")} placeholder="Leave empty for an individual account"
+                                       type="text" disabled={!isEditing}/>
+                                {errors.khqrMerchantId && <span style={{color: 'red'}}>{errors.khqrMerchantId.message}</span>}
+                            </div>
+                            <div className="wl-input-container">
+                                <span className="wl-input-title wl-text-primary">Acquiring bank</span>
+                                <input {...register("khqrAcquiringBank")} placeholder="e.g. PPCBank" type="text"
+                                       disabled={!isEditing}/>
+                                {errors.khqrAcquiringBank && <span style={{color: 'red'}}>{errors.khqrAcquiringBank.message}</span>}
+                            </div>
+                            <div className="wl-input-container">
+                                <span className="wl-input-title wl-text-primary">City</span>
+                                <input {...register("khqrCity")} placeholder="Phnom Penh" type="text"
+                                       disabled={!isEditing}/>
+                                {errors.khqrCity && <span style={{color: 'red'}}>{errors.khqrCity.message}</span>}
                             </div>
                         </div>
                     </div>

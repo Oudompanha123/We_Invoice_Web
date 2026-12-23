@@ -68,6 +68,28 @@
     overflow-x: auto;
     width: 100%;
 }
+/* ERP integration details: the whole right-hand panel scrolls, scrollbar on the popup's right edge */
+.wl-modal-setting-info-wrapper.wl-erp-details-scroll {
+    overflow-x: hidden;
+    overflow-y: auto;
+    min-width: 0; /* shrink beside the sidebar instead of overflowing the popup */
+}
+/* A dialog opened from inside another popup (e.g. Confirm Delete over Settings) sits above it */
+.modal.wl-modal-stacked {
+    z-index: 1065;
+}
+.modal-backdrop.wl-modal-stacked-backdrop {
+    z-index: 1060;
+}
+
+/* The settings popup never scrolls sideways */
+.wl-modal-setting-content {
+    overflow-x: hidden;
+}
+.wl-modal-setting-info-wrapper.wl-erp-details-scroll > * {
+    flex-shrink: 0;
+}
+
 /* Default maxHeight for larger screens modal settings*/
 .height-custom-settings-modal {
     height: 78vh !important;

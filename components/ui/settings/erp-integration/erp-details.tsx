@@ -2,6 +2,7 @@
 import React, {useEffect, useState} from 'react';
 import {Copy} from "lucide-react";
 import ErpUpdateForm from "@/components/ui/settings/erp-integration/erp-update-form";
+import WebhookSection from "@/components/ui/settings/erp-integration/WebhookSection";
 import {useERPDetails} from "@/lib/store";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import erpSystemService from "@/services/erp-system.service";
@@ -53,9 +54,10 @@ const ErpDetails = () => {
     };
 
     return (
+        // The settings panel scrolls (wl-erp-details-scroll), so the scrollbar sits on the popup's right edge
         <div
-            style={{ overflow: "auto", padding: "5px 5px 25px 5px" }}
-            className="container mt-4"
+            style={{ padding: "5px 5px 25px 5px" }}
+            className="w-100 mt-4"
         >
             <div className="border-0">
                 <h4 className="mb-4">API Keys</h4>
@@ -114,26 +116,7 @@ const ErpDetails = () => {
                     </div>
                 </div>
             </div>
-            <div className="border-0">
-                <h4 className="mb-4">Webhook Signing Secrets</h4>
-
-                <div className={""}>
-                    <div className="mb-4">
-                        <label className="form-label text-muted mb-1">Secret key</label>
-                        <div>
-                            <span className="text-monospace">{erpData?.api_key}</span>
-                            <button
-                                className="btn btn-sm btn-link p-0 ps-2"
-                                onClick={() => copyToClipboard(erpData?.api_key, "api_key")}
-                            >
-                                <Copy size={18} className="text-primary"/>
-                            </button>
-                        </div>
-                        {copied.api_key && <small className="text-success" style={{ color: 'green' }}>Copied!</small>}
-                    </div>
-                    {/* Generate New API Key Button */}
-                </div>
-            </div>
+            <WebhookSection/>
             {/* Client Callback API Integration */}
             <div className="border-0">
                 <ErpUpdateForm />

@@ -14,11 +14,26 @@ export const erpSystemSchema = z.object({
         .refine(
             (val) =>
                 !val ||
-                /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/.test(val),
+                // http(s) URL with optional port, path and query (e.g. http://localhost:8080/hook);
+                // without a scheme https:// is assumed. The API checks it again.
+                /^(https?:\/\/)?[^\s/?#:]+(:\d{1,5})?([/?#]\S*)?$/i.test(val.trim()),
             {
                 message: "invalid_api_endpoint",
             }
         ),
+    // KHQR generated on invoices when the ERP sends none
+    bakongAccountId: z
+        .string()
+        .max(32, "At most 32 characters")
+        .optional()
+        .refine((v) => !v || /^[A-Za-z0-9._-]{1,30}@[A-Za-z0-9._-]{1,30}$/.test(v.trim()),
+            {message: "Use the Bakong account ID, e.g. yourname@ppcb"}),
+    khqrMerchantId: z.string().max(32, "At most 32 characters")
+        .regex(/^[\x20-\x7E]*$/, "English letters and digits only").optional(),
+    khqrAcquiringBank: z.string().max(32, "At most 32 characters")
+        .regex(/^[\x20-\x7E]*$/, "English letters only").optional(),
+    khqrCity: z.string().max(15, "At most 15 characters")
+        .regex(/^[\x20-\x7E]*$/, "English letters only").optional(),
 });
 
 const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$/;

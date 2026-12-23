@@ -1,38 +1,56 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import React, { useState } from "react";
-import { isNullOrWhiteSpace } from "typescript-string-operations";
+import React, { useEffect, useRef, useState } from "react";
 import {useTranslations} from "next-intl";
+
+/** Searches as you type (after a short pause) or on Enter; the value lives in the URL as search_value. */
+const SEARCH_DELAY_MS = 400;
 
 const SearchValue = () => {
     const router = useRouter();
     const searchParams = useSearchParams();
     const pathname = usePathname();
-    const [searchValue, setSearchValue] = useState(searchParams.get("search_value") ?? "");
+    const current = searchParams.get("search_value") ?? "";
+    const [searchValue, setSearchValue] = useState(current);
+    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const t = useTranslations("Settings");
 
+    // Follow the URL (back/forward, links that set search_value)
+    useEffect(() => {
+        setSearchValue(current);
+    }, [current]);
+
+    useEffect(() => () => {
+        if (timer.current) clearTimeout(timer.current);
+    }, []);
+
     const updateSearchParams = (value: string) => {
+        if (timer.current) clearTimeout(timer.current);
+        const trimmed = value.trim();
+        if (trimmed === current) return; // nothing new to search
+
         const params = new URLSearchParams(searchParams);
         params.set("page_number", "0");
-
-        if (isNullOrWhiteSpace(value)) {
+        if (trimmed === "") {
             params.delete("search_value");
         } else {
-            params.set("search_value", value);
+            params.set("search_value", trimmed);
         }
-
-        router.push(`${pathname}?${params.toString()}`);
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     };
 
-    const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setSearchValue(value);
+        if (timer.current) clearTimeout(timer.current);
 
-        // If the input is cleared using the clear icon, immediately update the URL
+        // Cleared (e.g. the clear icon): show everything again at once
         if (value === "") {
             updateSearchParams("");
+            return;
         }
+        timer.current = setTimeout(() => updateSearchParams(value), SEARCH_DELAY_MS);
     };
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -41,7 +59,7 @@ const SearchValue = () => {
     };
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} role="search">
             <input
                 type="search"
                 id="search-2"
@@ -49,8 +67,8 @@ const SearchValue = () => {
                 value={searchValue}
                 maxLength={100}
                 placeholder={t("search")}
-                onInput={handleInput}
-                onChange={(e) => setSearchValue(e.target.value)}
+                aria-label={t("search")}
+                onChange={handleChange}
             />
         </form>
     );

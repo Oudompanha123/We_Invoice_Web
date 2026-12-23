@@ -11,8 +11,8 @@ export const defaultSettings = {
         id: false,
         invoiceDate: true,
         erpSystem: true,
-        sellerNameEn: true,
-        sellerVatin: true,
+        sellerNameEn: false,
+        sellerVatin: false,
         customerNameEn: true,
         customerVatin: true,
         documentNumber: true,
@@ -182,14 +182,18 @@ export const columns = (t:any): ColumnDef<Invoices>[]=> [
         id: 'invoiceStatus',
         accessorKey: 'status',
         header: t("status"),
-        cell: ({ getValue }) => (
-            <span className={`
-                 badge
-                ${getStatusBadgeClass(getValue<string>())}
-                `}>
-                    {getValue<string>()}
+        cell: ({ getValue }) => {
+            const status = getValue<string>();
+            const info = STATUS_INFO[status?.toUpperCase()];
+            return (
+                <span
+                    className={`badge ${info?.className ?? 'wl-badge-guide wl-badge-guide-draft'}`}
+                    title={info ? t(info.description) : undefined}
+                >
+                    {info ? t(info.label) : status}
                 </span>
-        ),
+            );
+        },
     },
     {
         meta: {
@@ -245,30 +249,9 @@ function formatCurrency(amount: number | null | undefined, currency: string): st
 }
 
 
-// Function to get status badge class based on invoice status
-function getStatusBadgeClass(status: string | null | undefined): string {
-    if (!status) return '';
-
-    switch (status.toUpperCase()) {
-        case 'VALID':
-            return 'wl-badge-guide wl-badge-guide-valid';
-        case 'DELIVERED':
-            return 'wl-badge-guide wl-badge-guide-partially';
-        case 'ACKNOWLEDGED':
-            return 'wl-badge-guide wl-badge-guide-scheduled';
-        case 'IN_PROCESS':
-            return 'wl-badge-guide wl-badge-guide-progress';
-        case 'UNDER_QUERY':
-            return 'wl-badge-guide wl-badge-guide-pending';
-        case 'CONDITIONALLY_ACCEPTED':
-            return 'wl-badge-guide wl-badge-guide-blue';
-        case 'ACCEPTED':
-            return 'wl-badge-guide wl-badge-guide-overpaid';
-        case 'REJECTED':
-            return 'wl-badge-guide wl-badge-guide-rejected';
-        case 'PAID':
-            return 'wl-badge-guide wl-badge-guide-paid';
-        default:
-            return '';
-    }
-}
+// The three invoice statuses (label and meaning are in messages/*.json Table.invoice)
+const STATUS_INFO: Record<string, { label: string; description: string; className: string }> = {
+    IN_PROCESS: {label: 'status_in_process', description: 'status_in_process_desc', className: 'wl-badge-guide wl-badge-guide-progress'},
+    VALID: {label: 'status_valid', description: 'status_valid_desc', className: 'wl-badge-guide wl-badge-guide-valid'},
+    PAID: {label: 'status_paid', description: 'status_paid_desc', className: 'wl-badge-guide wl-badge-guide-paid'},
+};

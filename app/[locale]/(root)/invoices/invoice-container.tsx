@@ -14,6 +14,8 @@ const InvoiceContainer = () => {
         isLoading,
         data,
         pagination,
+        counts,
+        isUpdating,
     } = useFetchInvoices(searchParams);
 
     if (isLoading) {
@@ -65,7 +67,7 @@ const InvoiceContainer = () => {
 
     return (
         <>
-            <InvoiceDataList data={data} pagination={pagination}/>
+            <InvoiceDataList data={data} pagination={pagination} counts={counts} isUpdating={isUpdating}/>
         </>
     )
 }

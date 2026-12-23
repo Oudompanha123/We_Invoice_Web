@@ -3,7 +3,17 @@ import {Pagination} from "@/types/api";
 export interface InvoiceResponses {
     pagination:       Pagination;
     invoices:         Invoices[];
+    counts?:          InvoiceCounts;
 }
+
+/** Totals for the All / Inbox / Sent tabs */
+export interface InvoiceCounts {
+    all:   number;
+    inbox: number;
+    sent:  number;
+}
+
+export type InvoiceDirection = "all" | "inbox" | "sent";
 
 export interface Invoices {
     id:             number;
@@ -31,6 +41,7 @@ export interface InvoiceParams {
     page_number: string | number;
     page_size: string | number;
     search_value: string | number;
+    direction?: InvoiceDirection;
 }
 
 

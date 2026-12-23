@@ -36,7 +36,7 @@ const ERPIntegrationHeader = <T,>({ dispatch, data, params, children }: ViewSett
                         dispatch({erp_system: e.target.value})
                     }
                 >
-                    <option value="">{"Product ID: All"}</option>
+                    <option value="">{"ERP System: All"}</option>
                     {systemNameData?.map((x) => (
                         <option key={x.id} value={x.system_name}>
                             {x.system_name}
