@@ -96,15 +96,28 @@ export default function WebhookSection() {
 
             <div className="mb-4">
                 <label className="form-label text-muted mb-1">API key (signing secret)</label>
-                <div className="d-flex align-items-center flex-wrap gap-2">
-                    <span className="text-monospace text-break">{erp?.api_key}</span>
-                    <button type="button" className="btn btn-sm btn-link p-0" onClick={() => copy(erp?.api_key)}
-                            aria-label="Copy API key">
-                        <Copy size={18} className="text-primary"/>
-                    </button>
-                    <button type="button" className="wl-btn-primary-outline wl-btn-sm" onClick={confirmRegenerate}
+                <div className="d-flex align-items-center gap-2">
+                    {/* The key on one line (cut with "..." when narrow) with its copy button inside the box */}
+                    <div className="d-flex align-items-center gap-2 border rounded px-2 flex-grow-1"
+                         style={{minWidth: 0, height: 36, background: "#F8F9FA"}}>
+                        <span className="text-truncate flex-grow-1"
+                              style={{minWidth: 0, fontFamily: "monospace", fontSize: 13}}
+                              title={erp?.api_key ?? ""}>
+                            {erp?.api_key}
+                        </span>
+                        <button type="button"
+                                className="btn btn-link p-0 border-0 lh-1 flex-shrink-0 d-inline-flex"
+                                onClick={() => copy(erp?.api_key)}
+                                aria-label="Copy API key" title="Copy API key">
+                            <Copy size={16} className="text-primary"/>
+                        </button>
+                    </div>
+                    <button type="button"
+                            className="wl-btn-primary-outline flex-shrink-0 d-inline-flex align-items-center gap-1 text-nowrap"
+                            style={{height: 36, padding: "0 12px"}}
+                            onClick={confirmRegenerate}
                             disabled={regenerate.isPending}>
-                        <RefreshCw size={14} className="me-1"/>{regenerate.isPending ? "Creating..." : "Regenerate"}
+                        <RefreshCw size={14}/>{regenerate.isPending ? "Creating..." : "Regenerate"}
                     </button>
                 </div>
             </div>
